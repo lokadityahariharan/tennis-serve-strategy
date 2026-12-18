@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Serve Strategy Optimizer</title>
+    <meta
+      name="description"
+      content="Opponent-specific tennis serve strategy: where to aim and how aggressive to be, learned from 2.6 million charted professional serves."
+    />
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎾</text></svg>" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <header class="top">
+      <div class="wrap">
+        <p class="eyebrow">Tennis analytics</p>
+        <h1>Serve Strategy Optimizer</h1>
+        <p class="lede">
+          Where should a server aim, and how much risk should they take, against a specific opponent?
+          Learned from <span id="nServes">millions of</span> charted professional serves.
+        </p>
+      </div>
+    </header>
+
+    <main class="wrap">
+      <section class="controls" aria-label="Matchup">
+        <div class="field">
+          <span class="label">Tour</span>
+          <div class="seg" id="tour" role="radiogroup" aria-label="Tour">
+            <button data-v="m" role="radio">ATP</button>
+            <button data-v="w" role="radio">WTA</button>
+          </div>
+        </div>
+        <label class="field grow">
+          <span class="label">Server</span>
+          <input id="server" list="serverList" autocomplete="off" spellcheck="false" />
+          <datalist id="serverList"></datalist>
+        </label>
+        <button class="swap" id="swap" title="Swap server and returner" aria-label="Swap server and returner">⇄</button>
+        <label class="field grow">
+          <span class="label">Returner</span>
+          <input id="returner" list="returnerList" autocomplete="off" spellcheck="false" />
+          <datalist id="returnerList"></datalist>
+        </label>
+        <div class="field">
+          <span class="label">Surface</span>
+          <div class="seg" id="surface" role="radiogroup" aria-label="Surface">
+            <button data-v="Hard" role="radio">Hard</button>
+            <button data-v="Clay" role="radio">Clay</button>
+            <button data-v="Grass" role="radio">Grass</button>
+          </div>
+        </div>
+        <div class="field">
+          <span class="label">Situation</span>
+          <div class="seg" id="pressure" role="radiogroup" aria-label="Situation">
+            <button data-v="normal" role="radio">Regular</button>
+            <button data-v="break_point" role="radio">Break pt</button>
+            <button data-v="game_point" role="radio">Game pt</button>
+            <button data-v="tiebreak" role="radio">Tiebreak</button>
+          </div>
+        </div>
+      </section>
+      <p class="notice" id="notice" hidden></p>
+
+      <section class="board">
+        <div class="board-head">
+          <h2 id="headline">Loading model…</h2>
+          <div class="seg" id="serveNo" role="radiogroup" aria-label="Serve">
+            <button data-v="1" role="radio">1st serve</button>
+            <button data-v="2" role="radio">2nd serve</button>
+          </div>
+        </div>
+        <div class="court-wrap">
+          <svg id="court" viewBox="0 0 640 300" role="img" aria-labelledby="courtTitle">
+            <title id="courtTitle">Service boxes seen from behind the server, colored by point-win probability</title>
+          </svg>
+          <div class="legend" id="legend"></div>
+        </div>
+        <div class="sides" id="sides"></div>
+      </section>
+
+      <section class="notes">
+        <h2>Scouting report</h2>
+        <ul id="notes"></ul>
+      </section>
+
+      <section class="method">
+        <h2>How it works</h2>
+        <div class="method-grid">
+          <div>
+            <p>
+              Every point in the <a href="https://github.com/JeffSackmann/tennis_MatchChartingProject" target="_blank" rel="noopener">Match Charting Project</a>
+              records where each serve went (wide, body or T), whether it landed, and who won the point. Two regularized logistic
+              regressions learn from those serves:
+            </p>
+            <ol>
+              <li><strong>P(serve lands in)</strong>, from direction, serve number, court side, surface, pressure and the server's own tendencies.</li>
+              <li><strong>P(server wins | serve in)</strong>, the same inputs plus the returner's weaknesses by direction and side, and both players' handedness.</li>
+            </ol>
+            <p>
+              Each target's <strong>point-win probability</strong> combines the two. On a first serve, a fault isn't fatal: it leads to
+              the best available second serve. On a second serve, a fault is a double fault. Comparing a full-pace "first-serve style"
+              ball with a safer "second-serve style" one on each serve is how the optimizer judges <strong>aggressiveness</strong>.
+            </p>
+            <p class="muted">
+              Caveats: always hitting the "best" spot would let returners adjust, so real servers should mix in other directions. The serve
+              data has no speed or spin, so "style" is inferred from how players serve on first vs. second serves. Recent matches count more
+              (3-year half-life), and players with fewer than 1,000 charted serves are treated as tour-average.
+            </p>
+          </div>
+          <div>
+            <h3>Out-of-sample accuracy</h3>
+            <p class="muted small" id="evalCaption"></p>
+            <table class="eval" id="evalTable"></table>
+            <p class="muted small">Log loss on matches the model never saw. Lower is better.</p>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="wrap foot">
+      <p>
+        Data: <a href="http://www.tennisabstract.com/charting/meta.html" target="_blank" rel="noopener">The Tennis Abstract Match Charting Project</a>
+        by Jeff Sackmann and contributors, licensed
+        <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a>.
+        Model output is shared under the same license.
+      </p>
+      <p>Built by Lokaditya Hariharan · <a href="https://github.com/lokadityahariharan/tennis-serve-strategy" target="_blank" rel="noopener">Source on GitHub</a></p>
+    </footer>
+
+    <script type="module" src="app.js"></script>
+  </body>
+</html>
