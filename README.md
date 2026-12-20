@@ -13,6 +13,24 @@ An interactive scouting tool built on 2.7 million charted professional serves (A
 - **Opponent-specific scouting:** where this returner is weakest and strongest compared with an average returner.
 - **Habits vs. the optimum:** how often the server actually goes to each spot, compared with what the model recommends.
 
+## How to use it
+
+The tool is built for **preparing before a match and reviewing afterwards**, not for calling serves point by point.
+
+**Scout a matchup.** Pick the tour, the server, the returner and the surface. Look at both court sides on first and second serves, then switch the situation to *Break pt* and *Tiebreak*. Those are the points where the spread between targets is biggest. Write down one target per side and serve, for example: "Ad side, first serve: wide. Second serve: body, play it safe."
+
+**Check habits against the optimum.** The *Habit* column shows how often the server actually goes to each spot. The scouting report flags sides where their favorite target isn't the best one against this returner. That gap is the most useful output for a player or coach: a pattern that is costing points.
+
+**Decide on second-serve risk.** The verdict under each side table compares a full-pace second serve with a safer one. *Toss-up* means the difference is under half a percentage point. The data says going for it rarely pays, so a *Go for it* verdict is worth noting when it appears.
+
+**Find the returner's weak spots.** The scouting report lists where this returner wins fewer or more points than an average returner, by direction and side. Use **⇄** to swap roles and scout the other player's serve.
+
+**Reading the numbers**
+- Every value is the server's chance of winning the point. A gap of 1–2 percentage points between targets is meaningful over a match; under 0.5 points is noise.
+- Players with fewer than 1,000 charted serves (or return points) are treated as tour-average, so player-specific notes about them carry less weight.
+
+**Don't serve to the top spot every time.** Returners read patterns. Use the ranking to tilt the mix toward the better targets while still mixing.
+
 ## Data
 
 Point-by-point records from [The Tennis Abstract Match Charting Project](https://github.com/JeffSackmann/tennis_MatchChartingProject), 7,979 ATP and 4,406 WTA matches through November 2026. Each serve's notation encodes its direction (`4` wide, `5` body, `6` T), whether it faulted (`n` net, `w` wide, `d` deep, …), and how the point ended. `pipeline/parse.py` turns those codes into one row per serve with:
